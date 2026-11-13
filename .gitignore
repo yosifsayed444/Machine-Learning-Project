@@ -218,3 +218,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Datasets
+part_b_images/Dataset/
+part_b_images/dataset/
+
+# Generated Output
+part_b_images/output/
+
+# IDE
+.vscode/
+.idea/
