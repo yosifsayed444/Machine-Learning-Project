@@ -5,7 +5,10 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.preprocessing import TargetEncoder
 from sklearn.preprocessing import MultiLabelBinarizer
-df = pd.read_csv("../Data set/car dataset.csv")
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+df = pd.read_csv(BASE_DIR.parent / "Data set" / "car dataset.csv")
 
 df.info()
 # df.describe()
@@ -25,11 +28,11 @@ lower_bound=Q1-1.5*IQR
 upper_bound=Q3+1.5*IQR
 outliers=df[(df["Engine HP"]>upper_bound)|(df["Engine HP"]<lower_bound)]
 print(len(outliers))
-df["Engine HP"]=df["Engine HP"].fillna(df["Engine HP"].median())
+# df["Engine HP"]=df["Engine HP"].fillna(df["Engine HP"].median())
 print(df.isnull().sum())
 df["Engine Cylinders"]=df["Engine Cylinders"].astype("Int64")
 print(df["Engine Cylinders"].value_counts(dropna=False))
-df["Engine Cylinders"]=df["Engine Cylinders"].fillna(df["Engine Cylinders"].median())
+# df["Engine Cylinders"]=df["Engine Cylinders"].fillna(df["Engine Cylinders"].median())
 df["Engine Cylinders"] = df["Engine Cylinders"].astype("Int64")
 print(df.isnull().sum())
 df=df.dropna(subset=["Number of Doors"])
@@ -49,6 +52,34 @@ X=df.drop(columns=["MSRP"])
 Y=df["MSRP"]
 X_train , X_temp ,Y_train , Y_temp=train_test_split(X,Y,test_size=0.3,random_state=42)
 X_value , X_test , Y_value , Y_test=train_test_split(X_temp,Y_temp,test_size=0.5 ,random_state=50)
+hp_median = X_train["Engine HP"].median()
+cylinders_median = X_train["Engine Cylinders"].median()
+
+X_train["Engine HP"] = X_train["Engine HP"].fillna(hp_median)
+X_value["Engine HP"] = X_value["Engine HP"].fillna(hp_median)
+X_test["Engine HP"] = X_test["Engine HP"].fillna(hp_median)
+
+X_train["Engine Cylinders"] = X_train["Engine Cylinders"].fillna(cylinders_median)
+X_value["Engine Cylinders"] = X_value["Engine Cylinders"].fillna(cylinders_median)
+X_test["Engine Cylinders"] = X_test["Engine Cylinders"].fillna(cylinders_median)
+
+X_train["Engine Cylinders"] = X_train["Engine Cylinders"].astype("Int64")
+X_value["Engine Cylinders"] = X_value["Engine Cylinders"].astype("Int64")
+X_test["Engine Cylinders"] = X_test["Engine Cylinders"].astype("Int64")
+X_train_eda = X_train.copy()
+X_value_eda = X_value.copy()
+X_test_eda = X_test.copy()
+
+X_train_eda["MSRP"] = Y_train
+X_value_eda["MSRP"] = Y_value
+X_test_eda["MSRP"] = Y_test
+X_train_eda["Dataset"] = "Train"
+X_value_eda["Dataset"] = "Validation"
+X_test_eda["Dataset"] = "Test"
+eda_df = pd.concat([X_train_eda, X_value_eda, X_test_eda])
+print(eda_df.shape)
+print(eda_df.info())
+# eda_df.to_csv("../Data set/car dataset (EDA).csv", index=False)
 # print(X_train.shape , X_test.shape , X_value.shape)
 low_cardinality=["Transmission Type","Driven_Wheels","Vehicle Size","Engine Fuel Type","Vehicle Style"]
 encoder=OneHotEncoder(handle_unknown="ignore",sparse_output=False).set_output(transform="pandas")
@@ -105,4 +136,4 @@ X_value_final["Dataset"]="Validation"
 X_test_final["Dataset"]="Test"
 
 final_df=pd.concat([X_train_final,X_value_final,X_test_final])
-final_df.to_csv("../Data set/car dataset (cleaned).csv",index=False)
+final_df.to_csv(BASE_DIR.parent / "Data set" / "car dataset (encoded).csv", index=False)
