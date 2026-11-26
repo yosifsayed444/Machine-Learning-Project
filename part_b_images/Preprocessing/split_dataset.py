@@ -4,7 +4,7 @@ from pathlib import Path
 BASE_DIR =Path(__file__).resolve().parent
 
 DATA_PATH = BASE_DIR.parent / "output" / "prepared" 
-x=np.load(DATA_PATH /"x.npy")
+x=np.load(DATA_PATH / "X.npy")
 y=np.load(DATA_PATH / "y.npy")
 indices=np.arange(len(y))
 
