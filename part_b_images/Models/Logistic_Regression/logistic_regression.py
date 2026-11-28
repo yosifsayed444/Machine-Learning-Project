@@ -2,7 +2,7 @@ import numpy as np
 from pathlib import Path
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, classification_report
+from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 
 def run_logistic_regression():
@@ -47,13 +47,14 @@ def run_logistic_regression():
     print("\nBest Logistic Regression Configuration")
     print(f"C: {best_c} | Validation Accuracy: {best_accuracy:.2%}")
 
-    print("\nValidation Classification Report:")
-    print(classification_report(y_validation, best_model.predict(x_validation)))
-
     y_test_pred = best_model.predict(x_test)
-
     test_accuracy = accuracy_score(y_test, y_test_pred) * 100
 
+    print("\nTest Results")
     print(f"Test Accuracy: {test_accuracy:.2f}%")
+    print("\nConfusion Matrix:")
+    print(confusion_matrix(y_test, y_test_pred, labels=np.unique(y)))
+    print("\nTest Classification Report:")
+    print(classification_report(y_test, y_test_pred, labels=np.unique(y), zero_division=0))
 
     return test_accuracy
