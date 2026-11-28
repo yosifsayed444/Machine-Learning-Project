@@ -32,30 +32,28 @@ def run_logistic_regression():
     best_accuracy = 0
     best_model = None
 
-    for c in [0.01, 0.03, 0.1, 0.3, 1, 3, 10]:
+    for c in [0.001, 0.005, 0.01, 0.03, 0.1, 0.3, 1, 3, 10]:
 
         model = LogisticRegression(C=c, max_iter=3000)
         model.fit(x_train, y_train)
 
         accuracy = accuracy_score(y_validation, model.predict(x_validation))
 
-        print("C =", c, "| Validation Accuracy =", round(accuracy * 100, 2), "%")
-
         if accuracy > best_accuracy:
             best_accuracy = accuracy
             best_c = c
             best_model = model
 
-    print("\nLogistic Regression Validation Results")
-    print("Best C:", best_c)
-    print("Validation Accuracy:", round(best_accuracy * 100, 2), "%")
+    print("\nBest Logistic Regression Configuration")
+    print(f"C: {best_c} | Validation Accuracy: {best_accuracy:.2%}")
 
+    print("\nValidation Classification Report:")
     print(classification_report(y_validation, best_model.predict(x_validation)))
 
     y_test_pred = best_model.predict(x_test)
 
     test_accuracy = accuracy_score(y_test, y_test_pred) * 100
 
-    print("Test Accuracy:", round(test_accuracy, 2), "%")
+    print(f"Test Accuracy: {test_accuracy:.2f}%")
 
     return test_accuracy
