@@ -1,3 +1,4 @@
+<<<<<<< Updated upstream
 import numpy as np
 from pathlib import Path
 from sklearn.neighbors import KNeighborsClassifier
@@ -5,6 +6,22 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
+=======
+import numpy as np 
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+
+from pathlib import Path
+import joblib
+
+
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_PATH = BASE_DIR.parent.parent / "output" / "prepared"
+x=np.load(DATA_PATH/ "x.npy")
+y=np.load(DATA_PATH/"y.npy")
+split_data=np.load(DATA_PATH/"split_indices.npz")
+>>>>>>> Stashed changes
 
 def run_knn():
 
@@ -14,6 +31,7 @@ def run_knn():
     x = np.nan_to_num(np.load(DATA_PATH / "X.npy"))
     y = np.load(DATA_PATH / "y.npy")
 
+<<<<<<< Updated upstream
     split_data = np.load(DATA_PATH / "split_indices.npz")
 
     train = split_data["train"]
@@ -86,3 +104,20 @@ def run_knn():
     print(classification_report(y_test, y_test_pred, labels=np.unique(y), zero_division=0))
 
     return test_accuracy
+=======
+x_test=x[split_data["test"]]
+y_test=y[split_data["test"]]
+scaler=StandardScaler()
+x_train_scaled=scaler.fit_transform(x_train)
+x_validation_scaled = scaler.transform(x_validation)
+x_test_scaled = scaler.transform(x_test)
+
+
+knn_model=KNeighborsClassifier(n_neighbors=10,weights="distance")
+
+knn_model.fit(x_train_scaled,y_train)
+
+
+joblib.dump(scaler, BASE_DIR / "scaler.pkl")
+joblib.dump(knn_model, BASE_DIR / "knn_model.pkl")
+>>>>>>> Stashed changes
