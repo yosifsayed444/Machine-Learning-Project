@@ -229,6 +229,7 @@ __pycache__/
 # Datasets
 part_b_images/Dataset/
 part_b_images/dataset/
+part_c_text/data/
 
 # Generated Output
 part_b_images/output/
