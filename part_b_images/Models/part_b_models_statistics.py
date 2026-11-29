@@ -5,17 +5,15 @@ from KNN.knn import run_knn as knn
 from Logistic_Regression.logistic_regression import run_logistic_regression as logistic
 from KMeans.kmeans import run_kmeans as kmeans
 
-
 def print_section(title):
     print("\n" + "=" * 72)
     print(title.center(72))
     print("=" * 72)
 
-
 def main():
 
     BASE_DIR = Path(__file__).resolve().parent
-    DATA_PATH = BASE_DIR.parent / "output" / "prepared"
+    DATA_PATH = BASE_DIR.parent / "Output" / "prepared"
 
     split_data = np.load(DATA_PATH / "split_indices.npz")
 
@@ -35,8 +33,8 @@ def main():
     print_section("2. LOGISTIC REGRESSION")
     results["Logistic Regression"] = logistic()
 
-    print_section("3. K-MEANS ")
-    results["K-Means"] = kmeans()
+    print_section("3. K-MEANS + ENSEMBLE")
+    results["K-Means + Ensemble"] = kmeans()
 
     print_section("FINAL MODEL COMPARISON")
 
@@ -51,7 +49,6 @@ def main():
     print("-" * 43)
     print(f"Best Model: {best_model}")
     print(f"Best Test Accuracy: {results[best_model]:.2f} %")
-
 
 if __name__ == "__main__":
     main()
