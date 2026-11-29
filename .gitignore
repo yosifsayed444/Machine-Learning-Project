@@ -237,3 +237,11 @@ part_b_images/output/
 # IDE
 .vscode/
 .idea/part_b_images/Flowers_Dataset_Zipfolder/flowers.zip
+
+
+# Machine Learning Model Files
+*.pkl
+
+# KNN Models
+part_b_images/Models/KNN/knn_model.pkl
+part_b_images/Models/KNN/knn_pca_model.pkl
