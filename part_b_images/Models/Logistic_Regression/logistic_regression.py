@@ -1,25 +1,11 @@
 import numpy as np
 from pathlib import Path
-<<<<<<< Updated upstream
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
 
 def run_logistic_regression():
-=======
-import joblib
-
-BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR.parent.parent / "output" / "prepared"
-x=np.load(DATA_PATH/ "x.npy")
-y=np.load(DATA_PATH/"y.npy")
-split_data=np.load(DATA_PATH/"split_indices.npz")
-# C_values = [0.01, 0.1, 1.0, 10.0, 100.0]
-train=split_data["train"]
-validation=split_data["validation"]
-test=split_data["test"]
->>>>>>> Stashed changes
 
     BASE_DIR = Path(__file__).resolve().parent
     DATA_PATH = BASE_DIR.parent.parent / "output" / "prepared"
@@ -29,7 +15,6 @@ test=split_data["test"]
 
     split_data = np.load(DATA_PATH / "split_indices.npz")
 
-<<<<<<< Updated upstream
     train = split_data["train"]
     validation = split_data["validation"]
     test = split_data["test"]
@@ -73,19 +58,3 @@ test=split_data["test"]
     print(classification_report(y_test, y_test_pred, labels=np.unique(y), zero_division=0))
 
     return test_accuracy
-=======
-logistic_model = LogisticRegression(
-    C=1.0,
-    max_iter=1000,
-    class_weight="balanced"
-)
-
-logistic_model.fit(x_train, y_train)
-
-y_pred = logistic_model.predict(x_validation)
-
-joblib.dump(logistic_model,BASE_DIR / "logistic_model.pkl")
-print("Model location:", BASE_DIR / "logistic_model.pkl")
-print("File exists:", (BASE_DIR / "logistic_model.pkl").exists())
-print("Model saved successfully!")
->>>>>>> Stashed changes
