@@ -3,6 +3,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.linear_model import LinearRegression
 from sklearn.preprocessing import MinMaxScaler
+from pathlib import Path
+plt.style.use("dark_background")
 
 class LinearRegressionSklearn:
     def __init__(self):
@@ -27,7 +29,11 @@ class LinearRegressionSklearn:
 
 
 #  load the cleaned data
-df = pd.read_csv("car dataset (encoded).csv")
+BASE_DIR = Path(__file__).resolve().parent
+
+DATA_PATH = BASE_DIR / "Dataset" / "car dataset (encoded).csv"
+
+df = pd.read_csv(DATA_PATH)
 
 train_df = df[df["Dataset"] == "Train"]
 val_df   = df[df["Dataset"] == "Validation"]
@@ -47,8 +53,9 @@ sk_model.fit(X_train, y_train)
 
 # 4 Evaluation
 for name, X, y in [("Train", X_train, y_train),
-                   ("Validation", X_val, y_val),
-                   ("Test", X_test, y_test)]:
+                ("Validation", X_val, y_val),
+                ("Test", X_test, y_test)]:
+
 
     pred = sk_model.predict(X)
     errors = pred - y
@@ -63,4 +70,44 @@ for name, X, y in [("Train", X_train, y_train),
     plt.xlabel("Actual MSRP")
     plt.ylabel("Predicted MSRP")
     plt.title(f"Sklearn {name}: Predicted vs Actual")
-    plt.show()
+    # plt.show()
+
+
+
+# Test Error Analysis
+
+test_pred = sk_model.predict(X_test)
+
+test_results = pd.DataFrame({
+    "Actual": y_test,
+    "Predicted": test_pred
+})
+
+test_results["Error"] = test_results["Actual"] - test_results["Predicted"]
+test_results["Absolute Error"] = test_results["Error"].abs()
+
+print("\n----- Top 10 Test Errors -----")
+print(test_results.nlargest(10, "Absolute Error"))
+
+
+
+# Evaluation without extreme high-price cars (Diagnostic only)
+
+normal_mask = y_test <= 500000
+
+normal_actual = y_test[normal_mask]
+normal_predicted = test_pred[normal_mask]
+
+normal_errors = normal_predicted - normal_actual
+
+print("\n----- Test without cars above 500000 -----")
+print("MAE :", np.mean(np.abs(normal_errors)))
+print("RMSE:", np.sqrt(np.mean(normal_errors ** 2)))
+
+r2 = 1 - (
+    np.sum(normal_errors ** 2) /
+    np.sum((normal_actual - normal_actual.mean()) ** 2)
+)
+
+print("R^2 :", r2)
+print("Number of cars:", len(normal_actual))
