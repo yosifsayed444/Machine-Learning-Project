@@ -8,7 +8,7 @@ from sklearn.preprocessing import MultiLabelBinarizer
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-df = pd.read_csv(BASE_DIR.parent / "Data set" / "car dataset.csv")
+df = pd.read_csv(BASE_DIR.parent / "Dataset" / "car dataset.csv")
 
 df.info()
 # df.describe()
@@ -50,8 +50,12 @@ print(df.select_dtypes(include=["object"]).nunique().sort_values(ascending=False
 print(df["Market Category"].value_counts().head(10))
 X=df.drop(columns=["MSRP"])
 Y=df["MSRP"]
-X_train , X_temp ,Y_train , Y_temp=train_test_split(X,Y,test_size=0.3,random_state=42)
-X_value , X_test , Y_value , Y_test=train_test_split(X_temp,Y_temp,test_size=0.5 ,random_state=50)
+
+Y_bins = pd.qcut(Y, q=10, labels=False, duplicates="drop")
+
+X_train, X_temp, Y_train, Y_temp, bins_train, bins_temp = train_test_split(X, Y, Y_bins,test_size=0.3,random_state=42,stratify=Y_bins)
+X_value, X_test, Y_value, Y_test = train_test_split(X_temp, Y_temp,test_size=0.5,random_state=50,stratify=bins_temp)
+
 hp_median = X_train["Engine HP"].median()
 cylinders_median = X_train["Engine Cylinders"].median()
 
@@ -136,4 +140,7 @@ X_value_final["Dataset"]="Validation"
 X_test_final["Dataset"]="Test"
 
 final_df=pd.concat([X_train_final,X_value_final,X_test_final])
-final_df.to_csv(BASE_DIR.parent / "Data set" / "car dataset (encoded).csv", index=False)
+final_df.to_csv(BASE_DIR.parent / "Dataset" / "car dataset (encoded).csv", index=False)
+
+
+

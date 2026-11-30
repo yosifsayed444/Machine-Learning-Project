@@ -10,9 +10,8 @@ def print_section(title):
     print("=" * 72)
 
 def main():
-
     BASE_DIR = Path(__file__).resolve().parent
-    DATA_PATH = BASE_DIR.parent / "Output" / "prepared"
+    DATA_PATH = BASE_DIR.parent / "output" / "prepared"
 
     split_data = np.load(DATA_PATH / "split_indices.npz")
 
