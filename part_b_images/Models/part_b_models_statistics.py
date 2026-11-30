@@ -1,6 +1,5 @@
 import numpy as np
 from pathlib import Path
-
 from KNN.knn import run_knn as knn
 from Logistic_Regression.logistic_regression import run_logistic_regression as logistic
 from KMeans.kmeans import run_kmeans as kmeans

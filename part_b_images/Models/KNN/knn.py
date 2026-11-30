@@ -3,7 +3,10 @@ from pathlib import Path
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
-from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
+from sklearn.metrics import accuracy_score
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from Evaluation.knn_evaluating import evaluate_knn
 
 
 def run_knn():
@@ -78,11 +81,5 @@ def run_knn():
     y_test_pred = best_knn.predict(X_test_pca)
     test_accuracy = accuracy_score(y_test, y_test_pred) * 100
 
-    print("\nTest Results")
-    print(f"Test Accuracy: {test_accuracy:.2f}%")
-    print("\nConfusion Matrix:")
-    print(confusion_matrix(y_test, y_test_pred, labels=np.unique(y)))
-    print("\nTest Classification Report:")
-    print(classification_report(y_test, y_test_pred, labels=np.unique(y), zero_division=0))
-
+    evaluate_knn(y_test, y_test_pred, np.unique(y))
     return test_accuracy

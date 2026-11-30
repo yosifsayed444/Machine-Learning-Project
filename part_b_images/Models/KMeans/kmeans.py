@@ -10,18 +10,13 @@ from sklearn.ensemble import (
     HistGradientBoostingClassifier,
     VotingClassifier,
 )
-
 from sklearn.svm import SVC
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.neural_network import MLPClassifier
-from sklearn.metrics import (
-    adjusted_rand_score,
-    normalized_mutual_info_score,
-    accuracy_score,
-    silhouette_score,
-    confusion_matrix,
-    classification_report,
-)
+from sklearn.metrics import accuracy_score
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from Evaluation.kmeans_evaluating import evaluate_kmeans
 
 def _augment_with_cluster_distances(x_features, x_pca, kmeans_model):
     distances = kmeans_model.transform(x_pca)
@@ -101,18 +96,7 @@ def run_kmeans():
     test_clusters = best_kmeans.predict(x_test_pca20)
     y_test_kmeans_pred = np.array([best_mapping[cluster] for cluster in test_clusters])
 
-    kmeans_test_accuracy = accuracy_score(y_test, y_test_kmeans_pred) * 100
-    test_silhouette = silhouette_score(x_test_pca20, test_clusters)
-
-    print("\nBest K-Means Configuration")
-    print(f"Number of Clusters: {best_k}")
-    print(f"Validation Accuracy: {best_accuracy:.2%}")
-
-    print("\nK-Means Test Results")
-    print(f"Test Accuracy (cluster -> majority class): {kmeans_test_accuracy:.2f}%")
-    print(f"Silhouette Score: {test_silhouette:.4f}")
-    print(f"Adjusted Rand Index: {adjusted_rand_score(y_test, test_clusters):.4f}")
-    print(f"Normalized Mutual Information: {normalized_mutual_info_score(y_test, test_clusters):.4f}")
+    kmeans_test_accuracy = evaluate_kmeans( y_test, y_test_kmeans_pred, test_clusters, x_test_pca20, best_k, best_accuracy)
 
     # 2. Supervised Ensemble augmented with K-Means centroid distances
     x_train_aug = _augment_with_cluster_distances(x_train_raw, x_train_pca20, best_kmeans)
@@ -208,11 +192,5 @@ def run_kmeans():
     y_test_pred = best_ensemble_model.predict(x_test_aug)
     test_accuracy = accuracy_score(y_test, y_test_pred) * 100
 
-    print("\nTest Results")
-    print(f"Test Accuracy: {test_accuracy:.2f}%")
-    print("\nConfusion Matrix:")
-    print(confusion_matrix(y_test, y_test_pred, labels=np.unique(y)))
-    print("\nTest Classification Report:")
-    print(classification_report(y_test, y_test_pred, labels=np.unique(y), zero_division=0))
-
+    evaluate_kmeans(y_test, y_test_pred, test_clusters, x_test_pca20, best_k, best_accuracy, ensemble=True)
     return test_accuracy
