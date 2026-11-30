@@ -31,22 +31,23 @@ def main():
     print_section("2. LOGISTIC REGRESSION")
     results["Logistic Regression"] = logistic()
 
-    print_section("3. K-MEANS + ENSEMBLE")
-    results["K-Means + Ensemble"] = kmeans()
+    print_section("3. K-MEANS")
+    results["K-Means"] = kmeans()
 
     print_section("FINAL MODEL COMPARISON")
 
-    print(f"{'Model':<25}{'Test Accuracy':>18}")
-    print("-" * 43)
+    print(f"{'Model':<25}{'Without Ensemble':>18}{'With Ensemble':>18}")
+    print("-" * 61)
 
-    for name, accuracy in results.items():
-        print(f"{name:<25}{accuracy:>16.2f} %")
+    for name, (base_acc, ens_acc) in results.items():
+        print(f"{name:<25}{base_acc:>15.2f} %{ens_acc:>15.2f} %")
 
-    best_model = max(results, key=results.get)
+    best_without = max(results.items(), key=lambda item: item[1][0])
+    best_with = max(results.items(), key=lambda item: item[1][1])
 
-    print("-" * 43)
-    print(f"Best Model: {best_model}")
-    print(f"Best Test Accuracy: {results[best_model]:.2f} %")
+    print("-" * 61)
+    print(f"Best Without Ensemble : {best_without[0]} ({best_without[1][0]:.2f} %)")
+    print(f"Best With Ensemble    : {best_with[0]} ({best_with[1][1]:.2f} %)")
 
 if __name__ == "__main__":
     main()
