@@ -1,6 +1,6 @@
-# Multi-Modal Machine Learning Pipeline: Tabular, Vision, and NLP
+# Multi-Modal Machine Learning : Numerical, Image and Text Classification
 
-A comprehensive machine learning repository exploring end-to-end modeling pipelines across three distinct data modalities: **Numerical/Tabular Data**, **Computer Vision**, and **Natural Language Processing (Arabic Text)**.
+A comprehensive machine learning repository exploring end-to-end modeling pipelines across three distinct data modalities: **Numerical**, **images**, and **Text**.
 
 ---
 
@@ -16,9 +16,9 @@ All datasets used in this project are publicly available on Kaggle:
 
 | Modality | Dataset Name | Task Type | Source Link |
 | :--- | :--- | :--- | :--- |
-| **Numerical / Tabular** | Car Features and MSRP | Regression / Exploratory Analysis | [Kaggle - Car Dataset](https://www.kaggle.com/datasets/CooperUnion/cardataset) |
-| **Image / Vision** | Flowers Recognition | Multi-Class Image Classification | [Kaggle - Flowers Recognition](https://www.kaggle.com/datasets/alxmamaev/flowers-recognition) |
-| **Text / NLP** | SANAD (Single-label Arabic News Articles) | Multi-Class Text Classification | [Kaggle - SANAD Dataset](https://www.kaggle.com/datasets/haithemhermessi/sanad-dataset) |
+| **Numerical** | Car Features and MSRP | Regression / Exploratory Analysis | [Kaggle - Car Dataset](https://www.kaggle.com/datasets/CooperUnion/cardataset) |
+| **Image** | Flowers Recognition | Multi-Class Image Classification | [Kaggle - Flowers Recognition](https://www.kaggle.com/datasets/alxmamaev/flowers-recognition) |
+| **Text** | SANAD (Single-label Arabic News Articles) | Multi-Class Text Classification | [Kaggle - SANAD Dataset](https://www.kaggle.com/datasets/haithemhermessi/sanad-dataset) |
 
 ### Dataset Summaries
 1. **Car Dataset (`cardataset`)**: Contains over 11,000 vehicle records with features such as Make, Model, Year, Engine Fuel Type, Engine HP, Transmission, and MSRP (Manufacturer's Suggested Retail Price).
