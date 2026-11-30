@@ -1,6 +1,0 @@
-numpy
-pandas
-Pillow
-scikit-learn
-scikit-image
-matplotlib
