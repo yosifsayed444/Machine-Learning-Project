@@ -13,25 +13,3 @@ https://www.kaggle.com/datasets/alxmamaev/flowers-recognition
 | Sunflower |              733 |
 | Tulip     |              984 |
 | **Total** |         **4317** |
-
-2- Preprocessing Pipeline
-
-Original Images
-|
-v
-EDA
-|
-v
-Image Resizing (128 × 128)
-|
-v
-Image Normalization (0–1)
-|
-v
-HOG Feature Extraction
-|
-v
-Feature Vectors (8100 Features)
-|
-v
-Dataset Preparation (X and y)
