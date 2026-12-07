@@ -3,85 +3,11 @@ from pathlib import Path
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
-from sklearn.pipeline import make_pipeline
-from sklearn.ensemble import (
-    ExtraTreesClassifier,
-    RandomForestClassifier,
-    HistGradientBoostingClassifier,
-    VotingClassifier,
-)
-from sklearn.svm import SVC
-from sklearn.calibration import CalibratedClassifierCV
-from sklearn.neural_network import MLPClassifier
 from sklearn.metrics import accuracy_score
-
-def _augment_with_cluster_distances(x_features, x_pca, kmeans_model):
-    distances = kmeans_model.transform(x_pca)
-    return np.hstack([x_features, distances])
-
-def _build_ensemble_estimators():
-    et_clf = ExtraTreesClassifier(
-        n_estimators=500,
-        max_features="sqrt",
-        min_samples_leaf=2,
-        n_jobs=-1,
-        random_state=42,
-    )
-
-    rf_clf = RandomForestClassifier(
-        n_estimators=400,
-        max_features="sqrt",
-        min_samples_leaf=2,
-        n_jobs=-1,
-        random_state=42,
-    )
-
-    hgb_pipe = make_pipeline(
-        StandardScaler(),
-        PCA(n_components=0.95, random_state=42),
-        HistGradientBoostingClassifier(
-            max_iter=300,
-            learning_rate=0.05,
-            max_leaf_nodes=31,
-            l2_regularization=1.0,
-            early_stopping=True,
-            random_state=42,
-        ),
-    )
-
-    svm_pipe = make_pipeline(
-        StandardScaler(),
-        PCA(n_components=0.95, random_state=42),
-        CalibratedClassifierCV(
-            SVC(C=3.0, kernel="rbf", gamma="scale", random_state=42),
-            cv=3,
-            ensemble=False,
-        ),
-    )
-
-    mlp_pipe = make_pipeline(
-        StandardScaler(),
-        PCA(n_components=0.95, random_state=42),
-        MLPClassifier(
-            hidden_layer_sizes=(256, 128),
-            alpha=1e-2,
-            max_iter=300,
-            early_stopping=True,
-            random_state=42,
-        ),
-    )
-
-    return [
-        ("et", et_clf),
-        ("rf", rf_clf),
-        ("hgb", hgb_pipe),
-        ("svm", svm_pipe),
-        ("mlp", mlp_pipe),
-    ]
 
 def run_kmeans():
     BASE_DIR = Path(__file__).resolve().parent
-    DATA_PATH = BASE_DIR.parent.parent / "Output" / "prepared"
+    DATA_PATH = BASE_DIR.parent.parent / "output" / "prepared"
 
     x = np.nan_to_num(np.load(DATA_PATH / "X.npy"))
     y = np.load(DATA_PATH / "y.npy")
@@ -132,36 +58,21 @@ def run_kmeans():
             best_kmeans = model
             best_mapping = cluster_to_label
 
-    x_train_aug = _augment_with_cluster_distances(x_train_raw, x_train_pca20, best_kmeans)
-    x_validation_aug = _augment_with_cluster_distances(x_validation_raw, x_validation_pca20, best_kmeans)
-    estimators = _build_ensemble_estimators()
-
-    best_weights = None
-    best_ensemble_val_acc = -1.0
-    best_ensemble_model = None
-    weight_candidates = [[2, 1, 2, 3, 2], [1, 1, 2, 3, 2], [2, 1, 1, 2, 1]]
-
-    for weights in weight_candidates:
-        model = VotingClassifier(estimators=estimators, voting="soft", weights=weights, n_jobs=-1)
-        model.fit(x_train_aug, y_train)
-        val_acc = accuracy_score(y_validation, model.predict(x_validation_aug))
-
-        if val_acc > best_ensemble_val_acc:
-            best_ensemble_val_acc = val_acc
-            best_weights = weights
-            best_ensemble_model = model
-
-    print("\nBest K-Means Configuration")
+    print("\\nBest K-Means Configuration")
     print(f"Number of Clusters: {best_k} | Validation Accuracy: {best_accuracy:.2%}")
-    print("\nBest K-Means Ensemble Configuration")
-    print(f"Weights: {best_weights} | Validation Accuracy: {best_ensemble_val_acc:.2%}")
 
     return {
         "model": best_kmeans,
         "mapping": best_mapping,
-        "ensemble": best_ensemble_model,
         "scaler": scaler_20,
         "pca": pca_20,
         "best_k": best_k,
         "best_accuracy": best_accuracy,
     }
+
+
+def predict_kmeans(result, x):
+    x_scaled = result["scaler"].transform(x)
+    x_pca = result["pca"].transform(x_scaled)
+    clusters = result["model"].predict(x_pca)
+    return np.array([result["mapping"][cluster] for cluster in clusters])
