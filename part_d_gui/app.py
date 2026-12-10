@@ -51,14 +51,16 @@ def load_part_a_artifacts():
 @st.cache_resource
 def load_part_b_artifacts():
     artifacts = {}
-    for key, fname in [
+    for key, filename in [
         ("logistic", "logistic_regression.joblib"),
         ("knn", "knn.joblib"),
         ("kmeans", "kmeans.joblib"),
+        ("stacking", "stacking_ensemble.joblib"),
+        ("voting", "voting_ensemble.joblib"),
     ]:
-        fpath = PART_B_MODELS_DIR / fname
-        if fpath.exists():
-            artifacts[key] = joblib.load(fpath)
+        path = PART_B_MODELS_DIR / filename
+        if path.exists():
+            artifacts[key] = joblib.load(path)
     return artifacts
 
 
@@ -304,110 +306,99 @@ def render_part_a_tab():
 
 def render_part_b_tab():
     st.header("Part B: Image Classification — Flowers Recognition")
-    st.caption(f"Classes (5): {', '.join(c.capitalize() for c in FLOWER_CLASSES)}")
+    st.caption(f"Classes: {', '.join(c.capitalize() for c in FLOWER_CLASSES)}")
 
-    b_models = load_part_b_artifacts()
-    if not b_models:
-        st.warning(
-            "Part B saved models were not found in `part_d_gui/saved_models/part_b/`. "
-            "The image dataset & `part_b_images/Output/prepared/` are not present in this workspace. "
-            "Run `python part_d_gui/export_part_b_models.py` on the machine with the prepared Part B dataset "
-            "to enable live model predictions here. Meanwhile, you can still test the exact Part B image "
-            "preprocessing & 1,796-dim feature extraction below."
-        )
+    artifacts = load_part_b_artifacts()
+    if not artifacts:
+        st.warning("Part B models are not exported yet. Run `python part_d_gui/export_part_b_models.py` from the project root.")
 
     uploaded = st.file_uploader("Upload a flower image", type=["jpg", "jpeg", "png", "webp"])
-    model_options = [
-        "Logistic Regression",
-        "Logistic Regression (Ensemble)",
-        "KNN Classifier",
-        "KNN Classifier (Ensemble)",
-        "K-Means Clustering",
-        "K-Means (Ensemble)",
-    ]
-    selected_model = st.selectbox("Select Part B Model", model_options)
+    available_models = {
+        "K-Nearest Neighbors": "knn",
+        "Logistic Regression": "logistic",
+        "K-Means Clustering": "kmeans",
+        "Stacking Ensemble": "stacking",
+        "Voting Ensemble": "voting",
+    }
+    model_name = st.selectbox("Select Model", list(available_models))
 
-    if uploaded is not None:
-        pil_img = Image.open(uploaded)
-        resized_img, norm_arr = preprocess_pil_image(pil_img)
+    if uploaded is None:
+        st.info("Upload an image to classify it.")
+        return
 
-        c1, c2 = st.columns(2)
-        with c1:
-            st.image(pil_img, caption=f"Original Image ({pil_img.size[0]}×{pil_img.size[1]})", use_container_width=True)
-        with c2:
-            st.image(resized_img, caption="Preprocessed (128×128 RGB)", use_container_width=True)
+    try:
+        image = Image.open(uploaded)
+        resized, normalized = preprocess_pil_image(image)
+    except Exception as exc:
+        st.error(f"Could not read this image: {exc}")
+        return
 
-        with st.spinner("Extracting Part B features (HSV, Spatial HSV, RGB Blocks, LBP, HOG)..."):
-            features = extract_image_features(norm_arr)
-        x_feat = features.reshape(1, -1)
+    col1, col2 = st.columns(2)
+    with col1:
+        st.image(image, caption=f"Original ({image.width}×{image.height})", use_container_width=True)
+    with col2:
+        st.image(resized, caption="Resized to 128×128 RGB", use_container_width=True)
 
-        st.info(
-            f"Extracted feature vector: **{features.shape[0]} features** "
-            f"(min={features.min():.4f}, max={features.max():.4f}, mean={features.mean():.4f})"
-        )
+    with st.spinner("Extracting image features..."):
+        features = extract_image_features(normalized).reshape(1, -1)
 
-        if not b_models:
-            st.info("Upload complete and features extracted. Export Part B models to run classification.")
-            return
+    st.caption(f"Extracted {features.shape[1]} features.")
 
-        if st.button("Classify Flower", type="primary"):
-            pred_label = None
-            probs = None
+    if not artifacts:
+        return
+    key = available_models[model_name]
+    if key not in artifacts:
+        st.error(f"The {model_name} artifact is missing. Re-run the Part B export script.")
+        return
+
+    if st.button("Classify Flower", type="primary"):
+        bundle = artifacts[key]
+        if key == "knn":
+            prediction = bundle["model"].predict(
+                bundle["pca"].transform(bundle["scaler"].transform(np.sqrt(np.maximum(features, 0))))
+            )[0]
+            probabilities = bundle["model"].predict_proba(
+                bundle["pca"].transform(bundle["scaler"].transform(np.sqrt(np.maximum(features, 0))))
+            )[0]
+            labels = bundle["model"].classes_
+        elif key == "logistic":
+            scaled = bundle["scaler"].transform(features)
+            prediction = bundle["model"].predict(scaled)[0]
+            probabilities = bundle["model"].predict_proba(scaled)[0]
+            labels = bundle["model"].classes_
+        elif key == "kmeans":
+            scaled = bundle["scaler"].transform(features)
+            reduced = bundle["pca"].transform(scaled)
+            cluster = int(bundle["model"].predict(reduced)[0])
+            prediction = bundle["mapping"][cluster]
+            probabilities = None
             labels = None
+            st.write(f"Assigned cluster: **{cluster}**")
+        else:
+            prediction = bundle.predict(features)[0]
+            probabilities = bundle.predict_proba(features)[0]
+            labels = bundle.classes_
 
-            if selected_model.startswith("Logistic Regression"):
-                if "logistic" not in b_models:
-                    st.error("`logistic_regression.joblib` not found.")
-                    return
-                bundle = b_models["logistic"]
-                labels = bundle["labels"]
-                if "Ensemble" in selected_model:
-                    pred_label = bundle["ensemble"].predict(x_feat)[0]
-                    probs = bundle["ensemble"].predict_proba(x_feat)[0]
-                else:
-                    x_s = bundle["scaler"].transform(x_feat)
-                    pred_label = bundle["model"].predict(x_s)[0]
-                    probs = bundle["model"].predict_proba(x_s)[0]
+        st.success(f"Predicted flower: **{str(prediction).upper()}**")
+        if probabilities is not None:
+            probability_df = pd.DataFrame({"Class": labels, "Probability": probabilities})
+            probability_df = probability_df.sort_values("Probability", ascending=False)
+            st.bar_chart(probability_df.set_index("Class"))
 
-            elif selected_model.startswith("KNN"):
-                if "knn" not in b_models:
-                    st.error("`knn.joblib` not found.")
-                    return
-                bundle = b_models["knn"]
-                labels = bundle["labels"]
-                x_knn = np.sqrt(np.maximum(x_feat, 0))
-                if "Ensemble" in selected_model:
-                    pred_label = bundle["ensemble"].predict(x_knn)[0]
-                    probs = bundle["ensemble"].predict_proba(x_knn)[0]
-                else:
-                    x_pca = bundle["pca"].transform(bundle["scaler"].transform(x_knn))
-                    pred_label = bundle["model"].predict(x_pca)[0]
-                    probs = bundle["model"].predict_proba(x_pca)[0]
+    with st.expander("Model test results"):
+        for display, artifact_key in available_models.items():
+            if artifact_key not in artifacts:
+                continue
 
-            elif selected_model.startswith("K-Means"):
-                if "kmeans" not in b_models:
-                    st.error("`kmeans.joblib` not found.")
-                    return
-                bundle = b_models["kmeans"]
-                x_pca = bundle["pca"].transform(bundle["scaler"].transform(x_feat))
-                cluster_id = int(bundle["model"].predict(x_pca)[0])
-                if "Ensemble" in selected_model:
-                    distances = bundle["model"].transform(x_pca)
-                    x_aug = np.hstack([x_feat, distances])
-                    pred_label = bundle["ensemble"].predict(x_aug)[0]
-                    probs = bundle["ensemble"].predict_proba(x_aug)[0]
-                    labels = bundle["ensemble"].classes_
-                else:
-                    pred_label = bundle["mapping"][cluster_id]
-                    st.write(f"Assigned Cluster: **#{cluster_id}** → Mapped Class: **{pred_label}**")
+            artifact = artifacts[artifact_key]
+            if isinstance(artifact, dict):
+                score = artifact.get("test_accuracy")
+            else:
+                # Ensemble estimators store test accuracy as an attribute.
+                score = getattr(artifact, "test_accuracy", None)
 
-            if pred_label is not None:
-                st.success(f"Predicted Flower Class: **{str(pred_label).upper()}**")
-                if probs is not None and labels is not None:
-                    prob_df = pd.DataFrame({"Class": labels, "Probability": probs}).sort_values(
-                        "Probability", ascending=False
-                    )
-                    st.bar_chart(prob_df.set_index("Class"))
+            if score is not None:
+                st.write(f"**{display}:** {score:.2%}")
 
 
 def render_part_c_tab():
