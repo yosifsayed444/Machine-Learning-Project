@@ -1,3 +1,4 @@
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -67,7 +68,8 @@ class LinearRegressionNumPy:
         return y_scaled * self.y_range + self.y_min  # return orginial MSRP
 
 # load the cleaned data
-df = pd.read_csv("car dataset (encoded).csv")
+BASE_DIR = Path(__file__).resolve().parent.parent
+df = pd.read_csv(BASE_DIR / "Dataset" / "car dataset (encoded).csv")
 
 train_df = df[df["Dataset"] == "Train"]
 val_df   = df[df["Dataset"] == "Validation"]

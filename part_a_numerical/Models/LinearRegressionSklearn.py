@@ -29,10 +29,10 @@ class LinearRegressionSklearn:
 
 
 #  load the cleaned data
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-# DATA_PATH = BASE_DIR / "Dataset" / "car dataset (encoded).csv"
-df = pd.read_csv(r"D:\python\machine learning project\Machine-Learning-Project\part_a_numerical\Dataset\car dataset (encoded).csv")
+DATA_PATH = BASE_DIR / "Dataset" / "car dataset (encoded).csv"
+df = pd.read_csv(DATA_PATH)
 train_df = df[df["Dataset"] == "Train"]
 val_df   = df[df["Dataset"] == "Validation"]
 test_df  = df[df["Dataset"] == "Test"]
