@@ -1,10 +1,12 @@
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt 
 import seaborn as sns
 sns.set_theme(style="whitegrid")
 plt.style.use("dark_background")
-df = pd.read_csv("Dataset/car dataset (EDA).csv")
+BASE_DIR = Path(__file__).resolve().parent.parent
+df = pd.read_csv(BASE_DIR / "Dataset" / "car dataset (EDA).csv")
 print(df.head())
 df.info()
 print(df.describe())
@@ -131,7 +133,7 @@ plt.show()
 
 
 # Correlation between Encoded Features and MSRP
-encoded_df = pd.read_csv("Dataset/car dataset (encoded).csv")
+encoded_df = pd.read_csv(BASE_DIR / "Dataset" / "car dataset (encoded).csv")
 onehot_columns = [
     col for col in encoded_df.columns
     if col.startswith(("Transmission Type_","Driven_Wheels_","Vehicle Size_","Engine Fuel Type_","Vehicle Style_"))]
@@ -154,5 +156,5 @@ plt.title("Correlation Between Encoded Features and MSRP")
 plt.xlabel("MSRP")
 plt.ylabel("Encoded Features")
 plt.tight_layout()
-plt.savefig("Plots/Encoded Features vs MSRP.png",dpi=300, bbox_inches="tight")
+plt.savefig(BASE_DIR / "Plots" / "Encoded Features vs MSRP.png",dpi=300, bbox_inches="tight")
 plt.show()
