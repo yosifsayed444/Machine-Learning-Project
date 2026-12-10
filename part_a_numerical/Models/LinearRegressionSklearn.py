@@ -31,10 +31,8 @@ class LinearRegressionSklearn:
 #  load the cleaned data
 BASE_DIR = Path(__file__).resolve().parent
 
-DATA_PATH = BASE_DIR / "Dataset" / "car dataset (encoded).csv"
-
-df = pd.read_csv(DATA_PATH)
-
+# DATA_PATH = BASE_DIR / "Dataset" / "car dataset (encoded).csv"
+df = pd.read_csv(r"D:\python\machine learning project\Machine-Learning-Project\part_a_numerical\Dataset\car dataset (encoded).csv")
 train_df = df[df["Dataset"] == "Train"]
 val_df   = df[df["Dataset"] == "Validation"]
 test_df  = df[df["Dataset"] == "Test"]
@@ -100,14 +98,12 @@ normal_predicted = test_pred[normal_mask]
 
 normal_errors = normal_predicted - normal_actual
 
-print("\n----- Test without cars above 500000 -----")
+print(" Test without cars above 500000 ")
 print("MAE :", np.mean(np.abs(normal_errors)))
 print("RMSE:", np.sqrt(np.mean(normal_errors ** 2)))
 
 r2 = 1 - (
-    np.sum(normal_errors ** 2) /
-    np.sum((normal_actual - normal_actual.mean()) ** 2)
-)
+np.sum(normal_errors ** 2) /np.sum((normal_actual - normal_actual.mean()) ** 2))
 
 print("R^2 :", r2)
 print("Number of cars:", len(normal_actual))
