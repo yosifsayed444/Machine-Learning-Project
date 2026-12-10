@@ -245,3 +245,11 @@ part_b_images/output/
 # KNN Models
 part_b_images/Models/KNN/knn_model.pkl
 part_b_images/Models/KNN/knn_pca_model.pkl
+
+
+# Trained Models
+*.joblib
+*.pkl
+
+# Saved Models
+saved_models/
