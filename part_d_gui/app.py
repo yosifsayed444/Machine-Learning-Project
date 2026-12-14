@@ -30,13 +30,13 @@ PART_B_DIR = PROJECT_ROOT / "part_b_images"
 PART_C_DIR = PROJECT_ROOT / "part_c_text"
 
 # Ensure Part B and Part C modules can be imported for joblib unpickling
-for extra_path in (PART_B_DIR, PART_C_DIR / "src"):
+for extra_path in (PART_B_DIR, PART_C_DIR):
     if extra_path.exists() and str(extra_path) not in sys.path:
         sys.path.insert(0, str(extra_path))
 
 st.set_page_config(
     page_title="Multi-Modal ML Project — Part D GUI",
-    page_icon="🤖",
+    page_icon="",
     layout="wide",
 )
 
@@ -591,9 +591,9 @@ part_c_art = load_part_c_artifacts()
 
 with st.sidebar:
     st.title("Part D — GUI Status")
-    st.write("**Part A (Numerical):**", "✅ Loaded" if part_a_art else "❌ Missing")
-    st.write("**Part B (Images):**", f"✅ {len(part_b_art)}/5 Loaded" if part_b_art else "❌ Missing")
-    st.write("**Part C (Arabic Text):**", "✅ Loaded" if part_c_art else "⏳ Pending `.joblib`")
+    st.write("**Part A (Numerical):**", " Loaded" if part_a_art else " Missing")
+    st.write("**Part B (Images):**", f" {len(part_b_art)}/5 Loaded" if part_b_art else " Missing")
+    st.write("**Part C (Arabic Text):**", " Loaded" if part_c_art else " Pending `.joblib`")
     st.divider()
     st.caption("All predictions use pre-trained saved models with zero retraining inside the GUI.")
 
