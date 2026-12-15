@@ -2,6 +2,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+plt.style.use("dark_background")
 
 class LinearRegressionNumPy:
     def __init__(self, learning_rate=0.01, max_iterations=1000):
