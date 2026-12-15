@@ -16,12 +16,12 @@ def run_kmeans():
     train = split_data["train"]
     validation = split_data["validation"]
 
-    x_train_raw, y_train = x[train], y[train]
-    x_validation_raw, y_validation = x[validation], y[validation]
+    x_train, y_train = x[train], y[train]
+    x_validation, y_validation = x[validation], y[validation]
 
     scaler_20 = StandardScaler()
-    x_train_20 = scaler_20.fit_transform(x_train_raw)
-    x_validation_20 = scaler_20.transform(x_validation_raw)
+    x_train_20 = scaler_20.fit_transform(x_train)
+    x_validation_20 = scaler_20.transform(x_validation)
 
     pca_20 = PCA(n_components=20, random_state=42)
     x_train_pca20 = pca_20.fit_transform(x_train_20)

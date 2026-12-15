@@ -18,14 +18,3 @@ def evaluate_kmeans(y_test, y_pred, clusters, x_pca, best_k, best_accuracy):
     print("Classification Report:")
     print(classification_report(y_test, y_pred, labels=np.unique(y_test), zero_division=0))
     return accuracy
-
-
-def evaluate_kmeans_ensemble(y_test, y_pred):
-    accuracy = accuracy_score(y_test, y_pred) * 100
-    print("\nK-Means Ensemble Test Results")
-    print(f"Test Accuracy: {accuracy:.2f}%")
-    print("Confusion Matrix:")
-    print(confusion_matrix(y_test, y_pred, labels=np.unique(y_test)))
-    print("Classification Report:")
-    print(classification_report(y_test, y_pred, labels=np.unique(y_test), zero_division=0))
-    return accuracy

@@ -13,7 +13,6 @@ from Models.Logistic_Regression.logistic_regression import (
     run_logistic_regression,
 )
 from Models.stacking_ensemble import train_ensemble
-from Models.voting_ensemble import train_voting_ensemble
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 PROJECT_ROOT = ROOT_DIR.parent
@@ -69,13 +68,6 @@ def main():
     print(f"Stacking Ensemble Test Accuracy: {stacking.test_accuracy:.2%}")
     joblib.dump(stacking, OUTPUT_DIR / "stacking_ensemble.joblib")
     results["Stacking Ensemble"] = stacking.test_accuracy
-
-    print("\nTraining Voting Ensemble...")
-    voting = train_voting_ensemble(x_train, y_train)
-    voting.test_accuracy = float(accuracy_score(y_test, voting.predict(x_test)))
-    print(f"Voting Ensemble Test Accuracy: {voting.test_accuracy:.2%}")
-    joblib.dump(voting, OUTPUT_DIR / "voting_ensemble.joblib")
-    results["Voting Ensemble"] = voting.test_accuracy
 
     print("\nFINAL TEST ACCURACY")
     for name, score in results.items():

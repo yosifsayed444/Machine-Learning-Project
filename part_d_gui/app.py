@@ -65,7 +65,6 @@ def load_part_b_artifacts():
         "knn": "knn.joblib",
         "kmeans": "kmeans.joblib",
         "stacking": "stacking_ensemble.joblib",
-        "voting": "voting_ensemble.joblib",
     }
     for key, fname in file_map.items():
         fpath = PART_B_MODELS_DIR / fname
@@ -197,12 +196,6 @@ def predict_part_b_single(model_name: str, x_feat: np.ndarray, b_models: dict) -
         probs = model.predict_proba(x_feat)[0]
         return {"pred": pred, "probs": probs, "classes": model.classes_, "note": "KNN + Logistic -> Meta LR"}
 
-    if model_name == "Voting Ensemble":
-        model = b_models["voting"]
-        pred = str(model.predict(x_feat)[0])
-        probs = model.predict_proba(x_feat)[0]
-        return {"pred": pred, "probs": probs, "classes": model.classes_, "note": "Soft Voting (7 estimators)"}
-
     raise ValueError(f"Unknown model: {model_name}")
 
 
@@ -260,7 +253,6 @@ def render_overview_tab(a_art, b_art, c_art):
                 ("KNN Classifier", b_art.get("knn", {}).get("test_accuracy") if isinstance(b_art.get("knn"), dict) else None),
                 ("K-Means Clustering", b_art.get("kmeans", {}).get("test_accuracy") if isinstance(b_art.get("kmeans"), dict) else None),
                 ("Stacking Ensemble", getattr(b_art.get("stacking"), "test_accuracy", None)),
-                ("Voting Ensemble", getattr(b_art.get("voting"), "test_accuracy", None)),
             ]
             for name, acc in labels_map:
                 if acc is not None:
@@ -458,8 +450,6 @@ def render_part_b_tab(b_models):
         true_label = chosen_cls
 
     available_models = []
-    if "voting" in b_models:
-        available_models.append("Voting Ensemble")
     if "stacking" in b_models:
         available_models.append("Stacking Ensemble")
     if "logistic" in b_models:
@@ -509,7 +499,6 @@ def render_part_b_tab(b_models):
                 ("knn", "KNN Classifier"),
                 ("kmeans", "K-Means Clustering"),
                 ("stacking", "Stacking Ensemble"),
-                ("voting", "Voting Ensemble"),
             ]:
                 if key in b_models:
                     obj = b_models[key]
@@ -592,7 +581,7 @@ part_c_art = load_part_c_artifacts()
 with st.sidebar:
     st.title("Part D — GUI Status")
     st.write("**Part A (Numerical):**", " Loaded" if part_a_art else " Missing")
-    st.write("**Part B (Images):**", f" {len(part_b_art)}/5 Loaded" if part_b_art else " Missing")
+    st.write("**Part B (Images):**", f" {len(part_b_art)}/4 Loaded" if part_b_art else " Missing")
     st.write("**Part C (Arabic Text):**", " Loaded" if part_c_art else " Pending `.joblib`")
     st.divider()
     st.caption("All predictions use pre-trained saved models with zero retraining inside the GUI.")

@@ -3,7 +3,6 @@ from pathlib import Path
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 from sklearn.decomposition import PCA
-from sklearn.pipeline import make_pipeline
 from sklearn.metrics import accuracy_score
 
 def run_knn():
@@ -17,15 +16,12 @@ def run_knn():
     train = split_data["train"]
     validation = split_data["validation"]
 
-    X_train_raw, y_train = x[train], y[train]
-    X_val_raw, y_val = x[validation], y[validation]
-
-    X_train = np.sqrt(np.maximum(X_train_raw, 0))
-    X_val = np.sqrt(np.maximum(X_val_raw, 0))
+    y_train = y[train]
+    y_validation = y[validation]
 
     scaler = StandardScaler()
-    X_train_s = scaler.fit_transform(X_train)
-    X_val_s = scaler.transform(X_val)
+    x_train = scaler.fit_transform(np.sqrt(np.maximum(x[train], 0)))
+    x_validation = scaler.transform(np.sqrt(np.maximum(x[validation], 0)))
 
     components_list = [20, 30, 40, 50, 60, 70, 80, 90, 100]
 
@@ -38,14 +34,20 @@ def run_knn():
 
     for components in components_list:
         pca = PCA(n_components=components, whiten=True, random_state=42)
-        X_train_pca = pca.fit_transform(X_train_s)
-        X_val_pca = pca.transform(X_val_s)
+
+        x_train_pca = pca.fit_transform(x_train)
+        x_validation_pca = pca.transform(x_validation)
 
         for metric in ["euclidean", "cosine"]:
             for k in range(1, 100):
-                knn = KNeighborsClassifier(n_neighbors=k, weights="distance", metric=metric)
-                knn.fit(X_train_pca, y_train)
-                val_accuracy = accuracy_score(y_val, knn.predict(X_val_pca))
+                knn = KNeighborsClassifier(
+                    n_neighbors=k,
+                    weights="distance",
+                    metric=metric
+                )
+                knn.fit(x_train_pca, y_train)
+                predictions = knn.predict(x_validation_pca)
+                val_accuracy = accuracy_score(y_validation, predictions)
 
                 if val_accuracy > best_accuracy:
                     best_accuracy = val_accuracy
@@ -71,6 +73,7 @@ def run_knn():
 
 def predict_knn(result, x):
     x = np.sqrt(np.maximum(x, 0))
-    x_scaled = result["scaler"].transform(x)
-    x_pca = result["pca"].transform(x_scaled)
-    return result["model"].predict(x_pca)
+    x = result["scaler"].transform(x)
+    x = result["pca"].transform(x)
+
+    return result["model"].predict(x)
